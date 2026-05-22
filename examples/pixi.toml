@@ -1,0 +1,29 @@
+# Standalone pixi.toml example, for cases where the project is NOT a Python
+# package (no pyproject.toml needed). Use this for:
+#   - Lab-curated tool envs (samtools, salmon, deeptools, ...)
+#   - Notebook-only analysis projects
+#   - Environments wrapping non-Python tools
+#
+# Place this at the root of a git repo; `pixi install` will materialize the env.
+
+[workspace]
+name = "lab-bioinfo-tools"
+channels = ["conda-forge", "bioconda", "nodefaults"]
+platforms = ["linux-64"]
+description = "JiangLab curated bioinformatics tool bundle"
+
+[dependencies]
+python    = "3.11.*"
+samtools  = "1.20.*"
+salmon    = "1.10.*"
+bwa       = "0.7.*"
+deeptools = "3.5.*"
+pysam     = "*"
+ipykernel = "*"             # for Jupyter integration
+
+[tasks]
+shell = "bash"
+list-tools = """
+echo 'Available tools:';
+echo '  samtools, salmon, bwa, deeptools';
+"""

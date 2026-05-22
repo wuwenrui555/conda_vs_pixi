@@ -1,0 +1,76 @@
+# Example pyproject.toml for a lab-developed Python package that uses
+# pixi to manage its env (the "env-as-code" pattern from §5 of the guide).
+#
+# This file plays two roles at once:
+#   - [project] section  -> standard Python packaging (what `pip install` reads)
+#   - [tool.pixi.*]      -> pixi env definition (what `pixi install` reads)
+#
+# Replace `inframe` with your package name.
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+# ---------------------------------------------------------------------------
+# Standard Python package metadata (PEP 621). Used when someone does
+# `pip install inframe` or similar. Keep dependencies LOOSE here so external
+# users can resolve against their own environment.
+# ---------------------------------------------------------------------------
+[project]
+name = "inframe"
+version = "0.5.6"
+description = "JiangLab in-house spatial analysis toolkit"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "scanpy",
+    "scikit-image",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+# ---------------------------------------------------------------------------
+# Pixi configuration. Used when someone does `pixi install` in this repo.
+# Pin TIGHTLY here so the lab's lockfile is reproducible.
+# ---------------------------------------------------------------------------
+[tool.pixi.workspace]
+channels = ["conda-forge", "bioconda", "pytorch", "nvidia", "nodefaults"]
+platforms = ["linux-64"]   # add "osx-arm64" if anyone develops on M-series Macs
+
+[tool.pixi.dependencies]
+# Pin precisely; let pixi resolve transitive deps and lock them into pixi.lock.
+python      = "3.11.*"
+scanpy      = "1.10.*"
+numpy       = "1.26.*"
+scikit-image = "0.23.*"
+pytorch     = "2.2.*"
+pytorch-cuda = "12.1.*"
+pip         = "*"
+ipykernel   = "*"          # required for VS Code / Jupyter integration
+
+[tool.pixi.pypi-dependencies]
+# Install the package itself in editable mode so changes to ./src/inframe are picked up.
+inframe = { path = ".", editable = true }
+# Any PyPI-only dependencies go here:
+# some-pip-only-pkg = "==1.2.3"
+
+# ---------------------------------------------------------------------------
+# Tasks: like npm scripts. Run with `pixi run <name>`.
+# ---------------------------------------------------------------------------
+[tool.pixi.tasks]
+test     = "pytest tests/"
+lint     = "ruff check ."
+notebook = "jupyter lab --no-browser --ip=0.0.0.0"
+
+# ---------------------------------------------------------------------------
+# Multiple environments (optional). Each "environment" is a combination of
+# features. Useful when you want a "default" vs "dev" vs "gpu-only" env.
+# ---------------------------------------------------------------------------
+[tool.pixi.feature.dev.dependencies]
+pytest = "*"
+ruff   = "*"
+
+[tool.pixi.environments]
+default = { features = [] }
+dev     = { features = ["dev"] }

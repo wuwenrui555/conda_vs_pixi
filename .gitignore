@@ -1,0 +1,16 @@
+# Pixi runtime state — never commit. Lockfile (pixi.lock) IS committed,
+# the .pixi/ working dir is not.
+.pixi/
+
+# Python noise
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+*.swp
